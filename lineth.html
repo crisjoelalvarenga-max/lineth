@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Para mi princesa Lineth 💖</title>
+  <meta name="theme-color" content="#0b0b1a" />
+  <style>
+    :root {
+      --bg1: #060612;
+      --bg2: #0b0b1a;
+      --pink: #ff69b4;
+      --rose: #ff8fc7;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin:0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      background: radial-gradient(1200px 800px at 50% 20%, #12122a 0%, var(--bg2) 40%, var(--bg1) 100%);
+      color: var(--white);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fondo de estrellas */
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* Mensajes flotando */
+    .msg {
+      position: absolute;
+      z-index: 2;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(255, 105, 180, 0.6), 0 0 18px rgba(255,255,255,0.3);
+      opacity: 0;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      animation: floatUp var(--dur, 9s) linear forwards;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+    }
+    .msg.pink { color: var(--pink); }
+    .msg.rose { color: var(--rose); }
+
+    @keyframes floatUp {
+      0% { transform: translateY(40px) translateZ(0) scale(var(--scale,1)); opacity: 0; }
+      8% { opacity: 1; }
+      92% { opacity: 1; }
+      100% { transform: translateY(-120vh) translateZ(0) scale(var(--scale,1)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <script>
+    // --- Fondo de estrellas ---
+    const starCanvas = document.getElementById('stars');
+    const sctx = starCanvas.getContext('2d');
+    let stars = [], w, h, dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    function resize() {
+      w = starCanvas.width = Math.floor(innerWidth * dpr);
+      h = starCanvas.height = Math.floor(innerHeight * dpr);
+      starCanvas.style.width = innerWidth + 'px';
+      starCanvas.style.height = innerHeight + 'px';
+      // Crear estrellas
+      const count = Math.floor((innerWidth * innerHeight) / 9000);
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z: Math.random() * 0.8 + 0.2,
+        tw: Math.random() * 0.8 + 0.2
+      }));
+    }
+    window.addEventListener('resize', resize);
+
+    function drawStars(t) {
+      sctx.clearRect(0, 0, w, h);
+      for (const st of stars) {
+        const r = st.z * 1.6 * dpr;
+        const alpha = (Math.sin((t * 0.002 + st.tw) * 2 * Math.PI) * 0.4 + 0.6) * (0.5 + st.z * 0.5);
+        sctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+        sctx.beginPath();
+        sctx.arc(st.x, st.y, r, 0, Math.PI * 2);
+        sctx.fill();
+        // Movimiento lento vertical para simular profundidad
+        st.y += st.z * 0.05 * dpr;
+        if (st.y > h + 4) st.y = -4;
+      }
+    }
+
+    let rafId;
+    function loop(t = 0) {
+      drawStars(t);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // --- Mensajes ---
+    const messages = [
+      "Mi princesa hermossa😍💘  ",
+      "Lineth💘 ",
+      "La re amo🥺🥰",
+      "Guapa de mi corazon🥺💘",
+      "🥺💘"
+    ];
+
+    let running = true;
+    const MAX_NODES = 120;
+
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    function spawnMessage() {
+      if (document.body.querySelectorAll('.msg').length > MAX_NODES) return;
+      const el = document.createElement('span');
+      el.className = 'msg ' + (Math.random() > 0.5 ? 'pink' : 'rose');
+      el.textContent = messages[Math.floor(Math.random() * messages.length)];
+      const left = rand(-10, 90);
+      const size = rand(14, 38);
+      const dur = rand(8, 14) + 's';
+      const scale = rand(0.9, 1.4);
+      el.style.left = left + 'vw';
+      el.style.bottom = '-40px';
+      el.style.fontSize = size + 'px';
+      el.style.setProperty('--dur', dur);
+      el.style.setProperty('--scale', scale);
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+
+    spawnMessage();
+    setInterval(spawnMessage, 420);
+
+    // Inicializar
+    resize();
+    loop();
+  </script>
+</body>
+</html>
